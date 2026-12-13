@@ -106,6 +106,54 @@ def split(data, test_size=0.25, random_state=0):
     return train_test_split(X, y, test_size=test_size, random_state=random_state, stratify=y)
 
 
+def train_models(X_train, y_train):
+    """Train all our models on the TRAINING part only. Returns a dict name -> fitted model.
+
+    "with scaling" = StandardScaler first (every column: mean 0, std 1, learned on the training data only).
+    GridSearchCV tries 7 values of C (how strongly the logistic regression is held back) with 5-fold
+    cross-validation and keeps the best by log loss: it rewards probabilities that are honest (70% sure = right 7 times in 10),
+    which matters because we move the threshold.
+    """
+    from sklearn.dummy import DummyClassifier
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import GridSearchCV
+    from sklearn.neural_network import MLPClassifier
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.svm import SVC
+
+    grid = GridSearchCV(make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000)),
+                        {"logisticregression__C": [0.01, 0.03, 0.1, 0.3, 1, 3, 10]}, cv=5, scoring="neg_log_loss")
+    models = {
+        "Baseline (always 'healthy')": DummyClassifier(strategy="most_frequent"),
+        "Logistic regression (GridSearchCV)": grid,
+        "Logistic regression, no scaling": LogisticRegression(max_iter=5000),
+        "SVM, with scaling": make_pipeline(StandardScaler(), SVC(probability=True, random_state=0)),
+        "SVM, no scaling": SVC(probability=True, random_state=0),
+        "MLP, with scaling": make_pipeline(StandardScaler(),
+                                           MLPClassifier(hidden_layer_sizes=(16,), max_iter=2000, random_state=0)),
+    }
+    for model in models.values():
+        model.fit(X_train, y_train)
+    return models
+
+
+def choose_threshold(model, X_train, y_train, min_recall=0.9):
+    """The HIGHEST threshold that still finds at least `min_recall` of the sick patients - chosen on the TRAINING data.
+
+    We do not look at the test patients to choose it: cross_val_predict gives every training patient a probability
+    from a model that did not see this patient (5 folds). Then the test part checks the choice honestly.
+    """
+    from sklearn.base import clone
+    from sklearn.model_selection import cross_val_predict
+
+    probability = cross_val_predict(clone(model), X_train, y_train, cv=5, method="predict_proba")[:, 1]
+    for threshold in np.round(np.arange(0.95, 0.04, -0.05), 2):            # from strict to lenient
+        if threshold_report(y_train, probability, threshold)["recall"] >= min_recall:
+            return float(threshold)
+    return 0.05
+
+
 def threshold_report(y_true, probability, threshold):
     """The confusion matrix and the metrics when we say "sick" for probability >= threshold.
 
