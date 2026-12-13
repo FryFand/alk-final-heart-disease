@@ -46,6 +46,7 @@ p_test = best.predict_proba(X_test)[:, 1]
 st.title("🫀 Heart disease: how many mistakes can we accept?")
 st.caption("Final project · Introduction to Python and Machine Learning · Kozminski University · Team: Maksym, Szymon, Maciej")
 st.warning("This is a school project, **not medical advice**. Do not use it to decide anything about your health.")
+st.video(str(HERE / "assets" / "intro.mp4"))                        # our 27-second intro (made in code with Remotion)
 
 # ---------------------------------------------------------------- 1. the question
 st.header("1️⃣ Our question")
