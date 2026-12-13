@@ -1,0 +1,14 @@
+{
+  "metric": "accuracy",
+  "lower_is_better": false,
+  "keras_score": 0.7867,
+  "sklearn_score": 0.7867,
+  "sklearn_model": "Logistic regression",
+  "threshold": 0.25,
+  "keras_missed": 5,
+  "sklearn_missed": 2,
+  "network": "Dense 16 relu -> Dropout 0.3 -> Dense 8 relu -> Dense 1 sigmoid",
+  "epochs": 100,
+  "best_epoch": 40,
+  "conclusion": "The network is **as good as** our logistic regression on the 75 test patients (78.7% vs 78.7%; one patient = 1.3%, so the difference is within the noise). At our threshold 0.25 it misses **5** sick patients (logistic regression: **2**). The learning curve shows **overfitting**: the validation loss is lowest after epoch 40 and rises afterwards, while the training loss keeps falling, even with Dropout. With only 222 training patients a network has nothing to gain over a model with 18 weights that we can explain, so we keep the logistic regression."
+}
