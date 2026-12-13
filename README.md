@@ -3,6 +3,8 @@
 Final project · Introduction to Python and Machine Learning · Kozminski University, 2026/27
 Team 3 (topic 14): Maksym, Szymon, Maciej
 
+**Website:** https://heart-disease-team3.streamlit.app
+
 ## Our question
 
 A model helps doctors decide whether a patient has heart disease. Which mistakes does it make, and where should we set
