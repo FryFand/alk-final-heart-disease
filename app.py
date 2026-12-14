@@ -90,9 +90,27 @@ with st.expander("The clean table"):
 
 # ---------------------------------------------------------------- 3. what the data shows
 st.header("3️⃣ What the data shows")
+def chance(p):
+  """p-value in plain words."""
+  return "less than 1 time in 1,000" if p
 summary = data.groupby(TARGET)[NUMERIC].agg(["mean", "median", "std"]).T.round(1)
 summary.columns = ["healthy (no)", "sick (yes)"]
 st.dataframe(summary)
+with st.expander("ℹ️ What is a p-value? (in plain words)"):
+    st.markdown("""
+Imagine that the disease has **nothing to do** with a measurement. Even then, healthy and sick patients would not have
+exactly the same numbers: some difference always appears **by luck**, just because of which patients happened to come
+to the hospital.
+
+The **p-value** answers one question: *if there were no real connection, how often would luck alone give a difference
+at least this big?*
+
+- **p = 0.30** → 30 times in 100. Luck explains it easily, so we **do not** trust the difference.
+- **p = 0.01** → 1 time in 100. Luck is an unlikely explanation, so we say the difference is **real**.
+- Our rule: **p < 0.05** (less than 5 times in 100) counts as a real difference.
+
+The p-value does **not** say how big or how important the difference is. It only says how hard it is to explain it by luck.
+""")
 
 left, right = st.columns(2)
 with left:
@@ -108,9 +126,14 @@ with left:
     st.pyplot(fig)
     plt.close(fig)
     test = stats.ttest_ind(groups[1], groups[0])
-    st.markdown(f"""
+        st.markdown(f"""
+**How to read the chart:** each box holds the middle half of the patients, the line inside is the median (the patient
+in the middle), the whiskers show the usual range and the dots are unusual patients. **The less the two boxes overlap,
+the more the groups differ.**
+
 **t-test.** H₀: the mean *{LABELS[column]}* is the same for healthy and sick patients.
-Means: healthy **{groups[0].mean():.1f}**, sick **{groups[1].mean():.1f}** · p-value = **{test.pvalue:.2g}** →
+Means: healthy **{groups[0].mean():.1f}**, sick **{groups[1].mean():.1f}** · p-value = **{test.pvalue:.2g}**.
+In plain words: if there were no real difference, luck would give a gap this big {chance(test.pvalue)} →
 {"**we reject H₀**: the difference is too big to be chance." if test.pvalue < 0.05 else "we **cannot** reject H₀: the difference could be chance."}
 """)
 with right:
@@ -124,8 +147,14 @@ with right:
     st.pyplot(fig)
     plt.close(fig)
     chi2 = stats.chi2_contingency(table)
+        top = share["yes"].idxmax()
     st.markdown(f"""
-**Chi-square test.** H₀: `{category}` and the disease are independent. p-value = **{chi2.pvalue:.2g}** →
+**How to read the chart:** each bar is one group of patients, and the red part is the share of sick patients in that
+group. **If the red parts are very different from bar to bar, this category is connected to the disease.** Here the
+highest share of sick patients is in the group *{top}*: **{share.loc[top, "yes"]:.0%}**.
+
+**Chi-square test.** H₀: `{category}` and the disease are independent. p-value = **{chi2.pvalue:.2g}**.
+In plain words: if there were no connection, luck would give differences this big {chance(chi2.pvalue)} →
 {"**they are connected**." if chi2.pvalue < 0.05 else "we see **no connection**."}
 """)
 
@@ -137,6 +166,11 @@ ax.set(xlabel="age (years)", ylabel="maximum heart rate", title="Older patients 
 ax.legend()
 st.pyplot(fig)
 plt.close(fig)
+st.markdown("""
+**How to read the chart:** each dot is one patient. The dots go **down from left to right**: older people reach a lower
+maximum heart rate, healthy or not. But at the same age, the **red dots (sick) are mostly below the green ones
+(healthy)**. So a low maximum heart rate is a warning sign, and it is not only because sick patients tend to be older.
+""")
 
 all_tests = []
 for c in NUMERIC:
