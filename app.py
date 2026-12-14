@@ -14,8 +14,10 @@ import streamlit as st
 from scipy import stats
 from sklearn.metrics import roc_auc_score
 
-from tools import (CATEGORICAL, LABELS, NUMERIC, TARGET, choose_threshold, load_data, make_features, read_raw,
+
+from tools import (CATEGORICAL, LABELS, NUMERIC, TARGET, choose_threshold, cleaning_summary, load_data, make_features, read_raw,
                    split, threshold_report, train_models)
+
 
 warnings.filterwarnings("ignore", category=UserWarning)        # sklearn: "X has feature names" on one-row inputs
 st.set_page_config(page_title="Heart disease - how many mistakes can we accept?", page_icon="🫀", layout="wide")
@@ -65,8 +67,11 @@ patients we must lower the threshold to about 0.3.
 """)
 
 # ---------------------------------------------------------------- 2. the data
+
 st.header("2️⃣ Our data")
 raw = read_raw()
+cleaning = cleaning_summary()
+
 st.markdown(f"""
 **Source:** the *Heart Disease (Cleveland)* dataset, UCI Machine Learning Repository: the file `processed.cleveland.data`
 with **{len(raw)} patients** of the Cleveland Clinic (1988) and its description file `heart-disease.names`.
@@ -76,8 +81,7 @@ st.dataframe(raw[raw.eq("?").any(axis=1)], hide_index=True)
 st.markdown(f"""
 **What `load_data()` in `tools.py` does:**
 1. adds the 14 column names from the description file;
-2. reads `?` as a missing value: **4 patients have no `ca`, 2 have no `thal`**. That is 6 of 303 (2%), so we **drop them**
-   instead of inventing values;
+2. reads `?` as a missing value: **{cleaning["missing_ca"]} patients have no `ca`, {cleaning["missing_thal"]} have no `thal`**. We remove incomplete rows instead of inventing values;
 3. checks impossible values (blood pressure, cholesterol, heart rate > 0; age 18–100): there are none;
 4. turns the numbers into readable categories, e.g. chest pain `4` → *asymptomatic*, `thal` `7` → *reversible defect*;
 5. makes the target: `num` 0 = **no** disease, 1–4 = **yes** (the file has 4 levels of severity; we only ask yes/no).
@@ -85,8 +89,23 @@ st.markdown(f"""
 **Result: {len(data)} patients, {(data[TARGET] == 'yes').sum()} sick ({(data[TARGET] == 'yes').mean():.0%})** – a balanced
 data set. The clean table is also saved as `data/heart_clean.csv`.
 """)
+
+st.subheader("Data cleaning summary")
+
+cleaning_table = pd.DataFrame({
+    "Step": ["Original data", "Removed rows", "Clean data"],
+    "Patients": [
+        cleaning["original"],
+        cleaning["removed"],
+        cleaning["clean"],
+    ],
+})
+
+st.dataframe(cleaning_table, hide_index=True)
+
 with st.expander("The clean table"):
     st.dataframe(data, hide_index=True)
+
 
 # ---------------------------------------------------------------- 3. what the data shows
 st.header("3️⃣ What the data shows")
