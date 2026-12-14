@@ -92,7 +92,7 @@ with st.expander("The clean table"):
 st.header("3️⃣ What the data shows")
 def chance(p):
   """p-value in plain words."""
-  return "less than 1 time in 1,000" if p
+  return "less than 1 time in 1,000" if p < 0.001 else f"about {p * 1000:.0f} times in 1,000"
 summary = data.groupby(TARGET)[NUMERIC].agg(["mean", "median", "std"]).T.round(1)
 summary.columns = ["healthy (no)", "sick (yes)"]
 st.dataframe(summary)
@@ -126,7 +126,7 @@ with left:
     st.pyplot(fig)
     plt.close(fig)
     test = stats.ttest_ind(groups[1], groups[0])
-        st.markdown(f"""
+    st.markdown(f"""
 **How to read the chart:** each box holds the middle half of the patients, the line inside is the median (the patient
 in the middle), the whiskers show the usual range and the dots are unusual patients. **The less the two boxes overlap,
 the more the groups differ.**
@@ -147,7 +147,7 @@ with right:
     st.pyplot(fig)
     plt.close(fig)
     chi2 = stats.chi2_contingency(table)
-        top = share["yes"].idxmax()
+    top = share["yes"].idxmax()
     st.markdown(f"""
 **How to read the chart:** each bar is one group of patients, and the red part is the share of sick patients in that
 group. **If the red parts are very different from bar to bar, this category is connected to the disease.** Here the
