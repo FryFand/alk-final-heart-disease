@@ -102,7 +102,7 @@ cleaning_table = pd.DataFrame({
 })
 
 st.dataframe(cleaning_table, hide_index=True)
-
+st.caption(f"Duplicate rows in original data: {raw.duplicated().sum()}")
 with st.expander("The clean table"):
     st.dataframe(data, hide_index=True)
 
