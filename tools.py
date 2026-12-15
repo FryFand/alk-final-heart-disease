@@ -1,3 +1,4 @@
+
 """tools.py - our data and our helper functions (used by app.py AND keras_part.ipynb).
 
 The raw file is processed.cleveland.data from the UCI Machine Learning Repository (Heart Disease, Cleveland):
@@ -47,6 +48,20 @@ TARGET = "disease"                     # "no" / "yes"
 def read_raw():
     """The raw file exactly as it is, only with the column names added (to show it on the website)."""
     return pd.read_csv(RAW_FILE, header=None, names=COLUMNS, dtype=str)
+
+
+def cleaning_summary():
+    """Show how many patients and missing values we have before and after cleaning."""
+    raw = pd.read_csv(RAW_FILE, header=None, names=COLUMNS, na_values="?")
+    clean = load_data()
+
+    return {
+        "original": len(raw),
+        "missing_ca": int(raw["ca"].isna().sum()),
+        "missing_thal": int(raw["thal"].isna().sum()),
+        "removed": len(raw) - len(clean),
+        "clean": len(clean),
+    }
 
 
 def load_data():
