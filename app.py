@@ -48,7 +48,7 @@ p_test = best.predict_proba(X_test)[:, 1]
 st.title("🫀 Heart disease: how many mistakes can we accept?")
 st.caption("Final project · Introduction to Python and Machine Learning · Kozminski University · Team: Maksym, Szymon, Maciej")
 st.warning("This is a school project, **not medical advice**. Do not use it to decide anything about your health.")
-st.video(str(HERE / "assets" / "intro.mp4"))                        # our 27-second intro (made in code with Remotion)
+st.video(str(HERE / "assets" / "film.mp4"))                         # our two-minute film about the project
 
 # ---------------------------------------------------------------- 1. the question
 st.header("1️⃣ Our question")
@@ -197,6 +197,10 @@ for c in NUMERIC:
 for c in CATEGORICAL:
     all_tests.append((c, "chi-square", stats.chi2_contingency(pd.crosstab(data[c], data[TARGET])).pvalue))
 tests = pd.DataFrame(all_tests, columns=["column", "test", "p-value"]).sort_values("p-value")
+MEANING = {**LABELS, "sex": "sex", "cp": "type of chest pain", "fbs": "fasting blood sugar above 120 mg/dl",
+           "restecg": "result of the resting ECG", "exang": "chest pain during the exercise test",
+           "slope": "slope of the ST segment in the exercise test", "thal": "thallium scan of the heart"}
+tests.insert(1, "what it is", tests["column"].map(MEANING))      # the short names of the file, in plain words
 tests["significant (p < 0.05)"] = tests["p-value"] < 0.05
 tests["still significant (p < 0.05/13)"] = tests["p-value"] < 0.05 / len(tests)
 with st.expander(f"All {len(tests)} tests at once - and why some could be 'significant' by chance"):
